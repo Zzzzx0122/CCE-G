@@ -1,0 +1,19 @@
+# 项目依赖（与 README 中说明一致，并补充脚本中实际用到的包）
+# Python 建议 3.9 或 3.10（README 使用 3.9.6）
+
+# 核心科学计算与图论
+networkx>=3.0
+numpy>=1.24,<2.0
+scipy>=1.10
+igraph>=0.10
+
+# 流行病仿真（SIR/SIS）
+EoN>=1.1
+
+# 排序与绘图
+rbo>=0.1.3
+matplotlib>=3.5
+pandas>=1.3
+
+# 部分脚本使用的进度条
+tqdm>=4.60
