@@ -1,95 +1,99 @@
 # CCE-Gravity: Communicability-Coulomb-Enhanced Gravity Model
 
-基于可达性与库仑定律的复杂网络节点重要性评估模型。
+A complex network node importance evaluation model based on Communicability and **Coulomb's Law**.
 
-## 论文摘要
+## Abstract
 
-本项目实现了 CCE-Gravity 模型，用于识别复杂网络中的关键节点。该模型：
-- 使用 **可达性矩阵** (Communicability) 替代传统最短路径，捕获全局多路径传播能力
-- 引入基于 **库仑定律** 的静电斥力机制，通过 Jaccard 相似度减少结构冗余
-- 使用 **DC+** (节点度 × 邻居平均度) 作为节点质量
+This project implements the CCE-Gravity model for identifying key nodes in complex networks. The model:
+- Uses **Communicability Matrix** instead of traditional shortest paths to capture global multi-path propagation capabilities
+- Introduces an electrostatic repulsion mechanism based on **Coulomb's Law**, reducing structural redundancy through Jaccard similarity
+- Employs **DC+** (node degree × average neighbor degree) as node mass
 
-### 核心公式
+## Nomenclature Note
+
+To maintain consistency with the paper, `CCE-G++` in the code corresponds to **CCE-G+** in the paper. Both refer to the same model; the naming difference is solely for symbol compatibility considerations.
+
+### Core Formula
 
 ```
 CCE-G(i) = Σ_{j≠i} [Ω_ij × M_i × M_j × C_ij]
 
-其中：
-- Ω_ij = (1 - λ × J_ij)：库仑斥力调整因子
-- M_i = DC+_i：节点质量
-- C_ij = (e^A)_ij：可达性
-- λ：斥力调节参数（默认 2.5）
+where：
+- Ω_ij = (1 - λ × J_ij)：Coulomb repulsion adjustment factor
+- M_i = DC+_i：Node mass
+- C_ij = (e^A)_ij：Communicability
+- λ：Repulsion tuning parameter (default: 2.5)
 ```
 
-## 项目结构
+## Project Structure
 
 ```
 CCE-Gravity/
-├── utils.py                    # 核心工具模块（所有算法实现）
-├── ehcc.py                     # EHCC 算法实现
-├── main_compute_kendall.py     # 主计算脚本（Kendall τ）
-├── main_generate_sir_ranking.py # SIR 真值生成脚本
-├── visualize.py                # 统一可视化模块
-├── requirements.txt            # 依赖列表
+├── utils.py                    # Core utilities (all algorithm implementations)
+├── ehcc.py                     # EHCC algorithm implementation
+├── main_compute_kendall.py     # Main computation script（Kendall τ）
+├── main_generate_sir_ranking.py # SIR ground truth generation script
+├── visualize.py                # Unified visualization module
+├── requirements.txt            # Dependencies
 │
-├── network_edgelist/           # 网络边列表数据
+├── network_edgelist/           # Network edge list data
 │   ├── Jazz.edgelist
 │   ├── Email.edgelist
 │   └── ...
 │
-├── standard_ranking_results/   # SIR 真值排名
+├── standard_ranking_results/   # SIR ground truth rankings
 │   ├── standard_ranking_Jazz.csv
 │   └── ...
 │
-├── Aggregated_Output_CA_Final/ # 计算结果
+├── Aggregated_Output_CA_Final/ # Computation results
 │   └── All_Networks_Clean_Results.dat
 │
-└── figures/                    # 生成的图表
-    ├── lambda_sensitivity/     # Lambda 敏感性图
-    ├── beta_trends/            # Beta 趋势图
+└── figures/                    # Generated figures
+    ├── lambda_sensitivity/     # Lambda sensitivity plots
+    ├── beta_trends/            # Beta trend plots
     └── Performance_Comparison_Lambda_2.5.png
 ```
 
-## 快速开始
 
-### 1. 安装依赖
+## Quick Start
+
+### 1. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
-```
 
-### 2. 生成 SIR 真值排名（如果没有）
+### Generate SIR Ground Truth Rankings (if not available)
 
 ```bash
 python main_generate_sir_ranking.py --networks Jazz Email
 ```
 
-### 3. 计算 Kendall τ
+### 3. Compute Kendall τ
 
 ```bash
-# 使用默认参数（10个网络，λ=0.5,1.5,2.5,3.5,4.5）
+# Using default parameters (10 networks, λ=0.5,1.5,2.5,3.5,4.5)
 python main_compute_kendall.py
 
-# 指定参数
+# Custom parameters
 python main_compute_kendall.py --lambda_values 1.5 2.5 --networks Jazz Email Blogs
 ```
 
-### 4. 生成可视化
+### 4. Generate Visualizations
 
 ```bash
-# 生成所有图表
+# Generate all figures
 python visualize.py --mode all
 
-# 仅生成 Lambda 敏感性图
+# Lambda sensitivity plots only
 python visualize.py --mode lambda
 
-# 仅生成性能对比图
+# Performance comparison only
 python visualize.py --mode comparison --lambda_val 2.5
 ```
 
-## 实验网络
+## Experimental Networks
 
-| 网络 | N | M | ⟨k⟩ | k_max | L | C | β_c |
+| Network | N | M | ⟨k⟩ | k_max | L | C | β_c |
 |------|---|---|-----|-------|---|---|-----|
 | Jazz | 198 | 2742 | 27.70 | 100 | 2.235 | 0.617 | 0.0259 |
 | Email | 1133 | 5451 | 9.62 | 71 | 3.606 | 0.220 | 0.0535 |
@@ -102,30 +106,30 @@ python visualize.py --mode comparison --lambda_val 2.5
 | OpenFlights | 11461 | 32730 | 5.71 | 2432 | 2.997 | 0.352 | 0.0045 |
 | 1138_bus | 1138 | 1458 | 2.56 | 17 | 12.724 | 0.087 | 0.2611 |
 
-## 对比方法
+## Comparison Methods
 
-- **传统中心性指标**: DC, KS, CC, EC
-- **改进局部指标**: DC+
-- **重力模型系列**: DCGM, GGC, EHCC, DCGM+, DCGM++
-- **本文方法**: CCE-G, CCE-G++
+- **Traditional Centrality**: DC, KS, CC, EC
+- **Improved Local Indices**: DC+
+- **Gravity Model Series**: DCGM, GGC, EHCC, DCGM+, DCGM++
+- **Proposed Methods**: CCE-G, CCE-G++
 
-## 评估指标
+## Evaluation Metrics
 
-使用 **Kendall's τ** 系数衡量各方法排名与 SIR 真值排名的一致性：
+**Kendall's τ** coefficient is used to measure the agreement between method rankings and SIR ground truth rankings:
 
 ```
 τ_b = (n_c - n_d) / √[(n_0 - n_1)(n_0 - n_2)]
 ```
 
-## Lambda 参数选择
+## Lambda Parameter Selection
 
-根据敏感性分析，推荐使用 **λ = 2.5**：
-- 在 λ ∈ [0.5, 2.5] 范围内，模型性能稳定
-- λ ≥ 3.5 时，性能下降且方差增大
-- 低连通度大直径网络（如 Power, Minnesota）倾向于更大的 λ
-- 高密度社交网络（如 Jazz）对 λ 敏感
+Based on sensitivity analysis, **λ = 2.5** is recommended:
+- Model performance remains stable for λ ∈ [0.5, 2.5]
+- Performance degrades and variance increases when λ ≥ 3.5
+- Low-connectivity, large-diameter networks (e.g., Power, Minnesota) tend to prefer larger λ
+- High-density social networks (e.g., Jazz) are sensitive to λ
 
-## 环境要求
+## Requirements
 
 - Python >= 3.9
 - networkx >= 3.0
@@ -137,9 +141,9 @@ python visualize.py --mode comparison --lambda_val 2.5
 - pandas >= 1.3
 - tqdm >= 4.60
 
-## 引用
+## Citation
 
-如果本项目对您的研究有帮助，请引用：
+If this project is helpful for your research, please cite:
 
 ```bibtex
 @article{cce_gravity_2024,
@@ -150,7 +154,7 @@ python visualize.py --mode comparison --lambda_val 2.5
 }
 ```
 
-## 参考文献
+## References
 
 1. Chen D, Su H. Identification of influential nodes in complex networks with degree and average neighbor degree. IEEE JETCAS, 2023.
 2. Li H, Shang Q, Deng Y. A generalized gravity model for influential spreaders identification in complex networks. Chaos, Solitons & Fractals, 2021.
